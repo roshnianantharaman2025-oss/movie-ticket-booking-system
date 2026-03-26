@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Ticket Booking System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Digital Assignment Project</p>
+        <h1>Movie Ticket Booking System</h1>
+        <p class="hero-text">
+          A complete browser-based version of the mini project from the assignment, with live seat booking,
+          receipt generation, booking lookup, and occupancy reporting.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#booking">Book Tickets</a>
+          <a class="button secondary" href="#lookup">Find Booking</a>
+        </div>
+      </div>
+      <aside class="hero-card">
+        <p class="card-label">Live Summary</p>
+        <p class="helper-text" id="systemStatus">Loading C/WASM backend...</p>
+        <div class="summary-grid" id="summaryGrid">
+          <div>
+            <span>Total Shows</span>
+            <strong>3</strong>
+          </div>
+          <div>
+            <span>Total Seats</span>
+            <strong id="totalSeatsMetric">150</strong>
+          </div>
+          <div>
+            <span>Bookings</span>
+            <strong id="totalBookingsMetric">0</strong>
+          </div>
+          <div>
+            <span>Booked Seats</span>
+            <strong id="bookedSeatsMetric">0</strong>
+          </div>
+        </div>
+      </aside>
+    </header>
+
+    <main>
+      <section class="panel movies-panel" id="shows">
+        <div class="section-heading">
+          <p class="eyebrow">Available Shows</p>
+          <h2>Choose a show, then lock your seats</h2>
+        </div>
+        <div class="shows-grid" id="showsGrid"></div>
+      </section>
+
+      <section class="workspace">
+        <section class="panel seat-panel" id="booking">
+          <div class="section-heading">
+            <p class="eyebrow">Seat Layout</p>
+            <h2 id="selectedShowTitle">Select a show to begin</h2>
+          </div>
+          <div class="legend">
+            <span><i class="legend-dot available"></i> Available</span>
+            <span><i class="legend-dot selected"></i> Selected</span>
+            <span><i class="legend-dot booked"></i> Booked</span>
+          </div>
+          <div class="screen">SCREEN</div>
+          <div class="seat-map" id="seatMap" aria-live="polite"></div>
+        </section>
+
+        <section class="panel booking-panel">
+          <div class="section-heading">
+            <p class="eyebrow">Booking Form</p>
+            <h2>Confirm your reservation</h2>
+          </div>
+          <form id="bookingForm" class="stack">
+            <label>
+              Customer name
+              <input id="customerName" name="customerName" type="text" maxlength="50" placeholder="Enter your name" required>
+            </label>
+            <label>
+              Number of seats
+              <input id="seatCount" name="seatCount" type="number" min="1" max="10" placeholder="1 to 10" required>
+            </label>
+            <div class="booking-summary" id="bookingSummary">
+              <p>Selected show: <strong id="summaryShow">None</strong></p>
+              <p>Selected seats: <strong id="summarySeats">None</strong></p>
+              <p>Total amount: <strong id="summaryAmount">Rs. 0</strong></p>
+            </div>
+            <button class="button primary wide" type="submit">Confirm Booking</button>
+          </form>
+          <p class="helper-text" id="bookingMessage" aria-live="polite"></p>
+        </section>
+      </section>
+
+      <section class="double-grid">
+        <section class="panel" id="lookup">
+          <div class="section-heading">
+            <p class="eyebrow">Booking Lookup</p>
+            <h2>Search by Booking ID</h2>
+          </div>
+          <form id="lookupForm" class="inline-form">
+            <input id="lookupId" type="number" min="1000" placeholder="Enter booking ID" required>
+            <button class="button secondary" type="submit">View Booking</button>
+          </form>
+          <div class="result-card" id="lookupResult">
+            <p>No booking searched yet.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <p class="eyebrow">Latest Receipt</p>
+            <h2>Booking confirmation</h2>
+          </div>
+          <div class="result-card receipt" id="receiptCard">
+            <p>No booking confirmed yet.</p>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <p class="eyebrow">Occupancy Report</p>
+          <h2>Show-wise seat analytics</h2>
+        </div>
+        <div class="report-grid" id="reportGrid"></div>
+      </section>
+
+      <section class="panel source-panel">
+        <div class="section-heading">
+          <p class="eyebrow">Assignment Deliverable</p>
+          <h2>Included C source</h2>
+        </div>
+        <p class="helper-text">
+          The deployed website now uses the compiled <code>main.c</code> logic through WebAssembly. Booking
+          data is stored through the browser filesystem layer that syncs to persistent storage.
+        </p>
+        <a class="button secondary" href="./main.c">Open C Source</a>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    window.Module = {
+      print: function () {},
+      printErr: function () {},
+      onRuntimeInitialized: function () {
+        window.__wasmRuntimeReady = true;
+        if (window.handleWasmRuntimeReady) {
+          window.handleWasmRuntimeReady();
+        }
+      },
+      onAbort: function (reason) {
+        const status = document.getElementById("systemStatus");
+        if (status) {
+          status.textContent = `The C/WASM backend failed to start.${reason ? ` ${reason}` : ""}`;
+          status.className = "helper-text error";
+        }
+      }
+    };
+  </script>
+  <script src="movie_booking.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
